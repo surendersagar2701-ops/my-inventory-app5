@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🏪 Bangle Store AI</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Segoe UI',Arial,sans-serif;background:#0a0a1a;color:#fff;padding-bottom:80px;overflow-x:hidden}
+        .container{padding:14px 16px;max-width:450px;margin:0 auto}
+
+        /* ===== HEADER ===== */
+        .header{display:flex;justify-content:space-between;align-items:center;padding:10px 0 14px}
+        .logo{font-size:20px;font-weight:800;background:linear-gradient(135deg,#fff,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .logo span{background:linear-gradient(135deg,#f59e0b,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .sub{font-size:12px;color:#6b7280;margin-top:-2px}
+        .hdr-actions{display:flex;gap:6px}
+        .icon-btn{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:6px 10px;color:#fff;cursor:pointer;font-size:15px}
+        .icon-btn:active{transform:scale(0.92)}
+
+        /* ===== STATS ===== */
+        .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+        .stat{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:10px 6px;text-align:center}
+        .stat .num{font-size:20px;font-weight:800}
+        .stat .lbl{font-size:9px;color:#6b7280;margin-top:2px}
+        .stat.green .num{color:#34d399}
+        .stat.orange .num{color:#fbbf24}
+        .stat.red .num{color:#f87171}
+
+        /* ===== SEARCH ===== */
+        .search-bar{display:flex;align-items:center;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:0 14px;margin-bottom:12px}
+        .search-bar input{flex:1;padding:10px 10px;border:none;background:transparent;color:#fff;font-size:14px;outline:none}
+        .search-bar input::placeholder{color:#6b7280}
+        .search-bar span{color:#6b7280;font-size:16px}
+
+        /* ===== SECTION TITLE ===== */
+        .stitle{font-size:15px;font-weight:700;margin:14px 0 10px}
+        .stitle span{color:#818cf8}
+
+        /* ===== QUICK ACTIONS ===== */
+        .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+        .qbtn{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer;transition:all 0.2s}
+        .qbtn:active{transform:scale(0.94);background:rgba(255,255,255,0.08)}
+        .qbtn .ic{font-size:22px;display:block}
+        .qbtn .lb{font-size:9px;color:#9ca3af;margin-top:3px}
+
+        /* ===== CARDS ===== */
+        .card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+
+        /* ===== SECTION CARD ===== */
+        .scard{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;margin-bottom:10px;overflow:hidden}
+        .shead{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.02);border-bottom:1px solid rgba(255,255,255,0.04)}
+        .sname{font-weight:700;font-size:14px}
+        .scount{font-size:11px;color:#6b7280;background:rgba(255,255,255,0.04);padding:1px 10px;border-radius:10px}
+        .sacts{display:flex;gap:4px}
+        .sacts button{background:none;border:none;color:#6b7280;cursor:pointer;font-size:12px;padding:2px 5px;border-radius:4px}
+        .sacts .ren{color:#60a5fa}
+        .sacts .del{color:#f87171}
+        .sacts button:active{transform:scale(0.9)}
+        .sproducts{padding:2px 14px}
+
+        /* ===== PRODUCT ===== */
+        .pitem{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+        .pitem:last-child{border-bottom:none}
+        .pinfo{flex:1}
+        .pname{font-weight:600;font-size:13px}
+        .psku{font-size:10px;color:#6b7280}
+        .pright{text-align:right}
+        .pprice{font-weight:700;color:#818cf8;font-size:13px}
+        .pstock{display:inline-block;padding:1px 8px;border-radius:8px;font-size:10px;font-weight:600}
+        .pstock.low{background:rgba(239,68,68,0.15);color:#f87171}
+        .pstock.good{background:rgba(16,185,129,0.15);color:#34d399}
+        .pstock.out{background:rgba(239,68,68,0.2);color:#ef4444}
+        .pactions{display:flex;gap:4px;margin-top:2px}
+        .pactions button{background:none;border:none;color:#6b7280;cursor:pointer;font-size:11px;padding:1px 5px}
+        .pactions .edit{color:#60a5fa}
+        .pactions .del{color:#f87171}
+
+        /* ===== BUTTONS ===== */
+        .btn{width:100%;padding:12px;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;transition:all 0.2s}
+        .btn:active{transform:scale(0.97)}
+        .btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+        .btn-success{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+        .btn-danger{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+        .btn-secondary{background:rgba(124,58,237,0.15);color:#a78bfa;border:1px solid rgba(124,58,237,0.2)}
+        .btn-gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+        .btn-sm{padding:6px 14px;font-size:12px;width:auto}
+
+        /* ===== FORM ===== */
+        .form-group{margin-bottom:10px}
+        .form-group label{display:block;font-size:12px;font-weight:600;color:#9ca3af;margin-bottom:3px}
+        .form-input{width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,0.06);border-radius:10px;background:rgba(255,255,255,0.04);color:#fff;font-size:14px;outline:none}
+        .form-input:focus{border-color:rgba(99,102,241,0.3)}
+        .form-input::placeholder{color:#6b7280}
+        .form-select{width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,0.06);border-radius:10px;background:rgba(255,255,255,0.04);color:#fff;font-size:14px;outline:none}
+        .form-select option{background:#1a1a2e}
+        .form-textarea{width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,0.06);border-radius:10px;background:rgba(255,255,255,0.04);color:#fff;font-size:14px;outline:none;resize:vertical;font-family:inherit}
+        .form-textarea:focus{border-color:rgba(99,102,241,0.3)}
+
+        /* ===== FILTERS ===== */
+        .filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+        .filters select{flex:1;min-width:80px;padding:7px 10px;border:1px solid rgba(255,255,255,0.06);border-radius:8px;background:rgba(255,255,255,0.04);color:#fff;font-size:12px;outline:none}
+        .filters select option{background:#1a1a2e}
+
+        /* ===== PAGES ===== */
+        .page{display:none;padding-bottom:10px}
+        .page.active{display:block;animation:fadeIn 0.3s}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+        .page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+        .page-title{font-size:20px;font-weight:800}
+        .page-sub{font-size:12px;color:#6b7280;margin-top:-4px;margin-bottom:12px}
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav{position:fixed;bottom:8px;left:8px;right:8px;background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.06);border-radius:16px;display:flex;padding:4px;z-index:100}
+        .nav-item{flex:1;text-align:center;padding:6px 0;cursor:pointer;border-radius:10px;color:#6b7280;transition:all 0.3s}
+        .nav-item.active{background:rgba(99,102,241,0.15);color:#818cf8}
+        .nav-item:active{transform:scale(0.92)}
+        .nav-item .ni{font-size:18px;display:block}
+        .nav-item .nl{font-size:8px;font-weight:600;display:block;margin-top:1px}
+
+        /* ===== MODAL ===== */
+        .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(10px);display:none;align-items:flex-end;justify-content:center;z-index:200;padding:16px}
+        .modal.show{display:flex}
+        .modal-content{background:#1a1a2e;border:1px solid rgba(255,255,255,0.06);border-radius:20px 20px 0 0;padding:20px 22px 28px;max-width:450px;width:100%;max-height:80vh;overflow-y:auto}
+        .modal-close{float:right;background:none;border:none;color:#6b7280;font-size:22px;cursor:pointer}
+        .modal-title{font-size:18px;font-weight:800;margin-bottom:14px}
+
+        /* ===== IMAGE UPLOAD ===== */
+        .upload-area{border:2px dashed rgba(255,255,255,0.1);border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:all 0.2s}
+        .upload-area:hover{border-color:rgba(99,102,241,0.3)}
+        .upload-area .ui{font-size:30px;display:block;margin-bottom:4px}
+        .upload-area .ut{font-size:12px;color:#6b7280}
+        .preview-img{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+        .preview-img img{width:60px;height:60px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);object-fit:cover}
+        .preview-img .remove{position:relative;top:-20px;right:10px;background:#ef4444;border:none;color:#fff;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer}
+
+        /* ===== AI SET MAKER ===== */
+        .saree-colors{display:flex;gap:6px;flex-wrap:wrap}
+        .saree-btn{padding:5px 12px;border-radius:14px;border:2px solid rgba(255,255,255,0.06);cursor:pointer;font-weight:600;font-size:12px;color:#fff;transition:all 0.2s}
+        .saree-btn:active{transform:scale(0.92)}
+        .saree-btn.selected{border-color:#818cf8;box-shadow:0 0 20px rgba(99,102,241,0.2)}
+
+        /* ===== SET RESULT ===== */
+        .set-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+        .set-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+        .set-name{font-weight:700;font-size:14px}
+        .set-badge{padding:2px 10px;border-radius:10px;font-size:10px;font-weight:600;background:rgba(16,185,129,0.15);color:#34d399}
+        .set-preview{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+        .set-preview .bangle{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+        .set-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+        .set-actions button{padding:4px 14px;border:none;border-radius:6px;font-weight:600;font-size:11px;cursor:pointer}
+        .set-actions .add{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+        .set-actions .pre{background:rgba(124,58,237,0.15);color:#a78bfa;border:1px solid rgba(124,58,237,0.2)}
+        .set-price{font-size:16px;font-weight:800;color:#818cf8}
+
+        /* ===== TEMPLATE ===== */
+        .template-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+        .template-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:8px;text-align:center}
+        .template-card .timg{width:100%;height:70px;border-radius:6px;background:rgba(255,255,255,0.04);overflow:hidden;margin-bottom:4px;display:flex;align-items:center;justify-content:center;font-size:24px}
+        .template-card .timg img{width:100%;height:100%;object-fit:cover}
+        .template-card .tname{font-size:11px;font-weight:600}
+        .template-card .tpos{font-size:9px;color:#6b7280}
+        .template-card .tacts{display:flex;gap:4px;justify-content:center;margin-top:4px}
+        .template-card .tacts button{padding:1px 8px;border:none;border-radius:4px;font-size:9px;cursor:pointer}
+        .template-card .tacts .tedit{background:rgba(59,130,246,0.15);color:#60a5fa}
+        .template-card .tacts .tdel{background:rgba(239,68,68,0.15);color:#f87171}
+
+        /* ===== BILL ===== */
+        .bill-total{border-top:1px solid rgba(255,255,255,0.06);padding-top:10px;margin-top:10px}
+        .bill-row{display:flex;justify-content:space-between;padding:3px 0;font-size:13px;color:#9ca3af}
+        .bill-grand{display:flex;justify-content:space-between;padding:6px 0;font-size:16px;font-weight:800;border-top:1px solid rgba(255,255,255,0.08);margin-top:4px}
+        .discount-input{width:60px;padding:3px 8px;border:1px solid rgba(255,255,255,0.06);border-radius:6px;background:rgba(255,255,255,0.04);color:#fff;text-align:right;font-size:13px;outline:none}
+        .search-add{display:flex;gap:6px}
+        .btn-scan{padding:8px 12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;border-radius:8px;color:#fff;font-size:16px;cursor:pointer}
+        .btn-scan:active{transform:scale(0.92)}
+
+        /* ===== EMPTY ===== */
+        .empty{text-align:center;padding:25px 16px}
+        .empty .ei{font-size:36px;display:block;margin-bottom:6px}
+        .empty .et{font-size:14px;font-weight:600}
+        .empty .ed{font-size:12px;color:#6b7280;margin-top:3px}
+
+        /* ===== BADGE ===== */
+        .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:9px;font-weight:600}
+        .badge-success{background:rgba(16,185,129,0.15);color:#34d399}
+        .badge-danger{background:rgba(239,68,68,0.15);color:#f87171}
+        .badge-warning{background:rgba(245,158,11,0.15);color:#fbbf24}
+
+        /* ===== SCROLL ===== */
+        ::-webkit-scrollbar{width:3px}
+        ::-webkit-scrollbar-track{background:transparent}
+        ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:10px}
+
+        /* ===== RESPONSIVE ===== */
+        @media(max-width:400px){.stats{grid-template-columns:repeat(2,1fr)}.quick{grid-template-columns:repeat(2,1fr)}.template-grid{grid-template-columns:repeat(2,1fr)}}
+    </style>
+</head>
+<body>
+
+<!-- ===== HOME PAGE ===== -->
+<div id="page-home" class="page active">
+    <div class="container">
+        <div class="header">
+            <div>
+                <div class="logo">🏪 Bangle <span>Store AI</span></div>
+                <div class="sub">Smart Inventory Manager</div>
+            </div>
+            <div class="hdr-actions">
+                <button class="icon-btn" onclick="exportData()">📤</button>
+                <button class="icon-btn" onclick="clearAll()">🗑️</button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat"><div class="num" id="totalProducts">0</div><div class="lbl">Products</div></div>
+            <div class="stat green"><div class="num" id="totalSections">0</div><div class="lbl">Sections</div></div>
+            <div class="stat orange"><div class="num" id="totalStock">0</div><div class="lbl">Total Stock</div></div>
+            <div class="stat red"><div class="num" id="lowStock">0</div><div class="lbl">Low Stock</div></div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-bar">
+            <span>🔍</span>
+            <input id="globalSearch" placeholder="Search product, colour or SKU..." oninput="globalSearch()">
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick">
+            <div class="qbtn" onclick="showModal('product')"><span class="ic">➕</span><span class="lb">Add Product</span></div>
+            <div class="qbtn" onclick="showModal('bulk')"><span class="ic">📚</span><span class="lb">Bulk Add</span></div>
+            <div class="qbtn" onclick="goToPage('ai')"><span class="ic">✨</span><span class="lb">AI Set Maker</span></div>
+            <div class="qbtn" onclick="goToPage('sale')"><span class="ic">🧾</span><span class="lb">New Sale</span></div>
+        </div>
+
+        <div class="stitle">📦 Inventory <span>Overview</span></div>
+        <div id="homeSections"></div>
+    </div>
+</div>
+
+<!-- ===== INVENTORY PAGE ===== -->
+<div id="page-inventory" class="page">
+    <div class="container">
+        <div class="page-header">
+            <div class="page-title">📦 Inventory</div>
+            <div>
+                <button class="btn-secondary btn-sm" onclick="showModal('section')">📁 +</button>
+                <button class="btn-primary btn-sm" onclick="showModal('product')">➕</button>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <span>🔍</span>
+            <input id="invSearch" placeholder="Search products..." oninput="renderInventory()">
+        </div>
+
+        <div class="filters">
+            <select id="filterSection" onchange="renderInventory()"><option value="">All Sections</option></select>
+            <select id="filterColor" onchange="renderInventory()"><option value="">All Colours</option>
+                <option value="Red">🔴 Red</option><option value="Blue">🔵 Blue</option>
+                <option value="Gold">🟡 Gold</option><option value="Green">🟢 Green</option>
+                <option value="Pink">🩷 Pink</option><option value="Purple">🟣 Purple</option>
+                <option value="Maroon">🟤 Maroon</option><option value="Rani">🌸 Rani</option>
+            </select>
+            <select id="filterStock" onchange="renderInventory()"><option value="">All Stock</option>
+                <option value="low">⚠️ Low Stock</option><option value="out">🚫 Out of Stock</option>
+            </select>
+        </div>
+
+        <div id="inventoryList"></div>
+    </div>
+</div>
+
+<!-- ===== AI SET MAKER PAGE ===== -->
+<div id="page-ai" class="page">
+    <div class="container">
+        <div class="page-title">✨ AI Set Maker</div>
+        <div class="page-sub">Saree colour → matching bangles</div>
+
+        <!-- Templates -->
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <div style="font-weight:700;font-size:14px">📐 Design Templates</div>
+                <div><span style="font-size:11px;color:#6b7280" id="templateCount">0</span>
+                    <button class="btn-primary btn-sm" onclick="showModal('template')">+ Add</button></div>
+            </div>
+            <div id="templateList" class="template-grid"></div>
+        </div>
+
+        <!-- Saree Color -->
+        <div class="card">
+            <div style="font-weight:700;font-size:14px;margin-bottom:6px">🎨 Saree Colour</div>
+            <div class="saree-colors">
+                <div class="saree-btn" style="background:#ef4444" onclick="selectColor('Red')">🔴 Red</div>
+                <div class="saree-btn" style="background:#3b82f6" onclick="selectColor('Blue')">🔵 Blue</div>
+                <div class="saree-btn" style="background:#f59e0b" onclick="selectColor('Gold')">🟡 Gold</div>
+                <div class="saree-btn" style="background:#22c55e" onclick="selectColor('Green')">🟢 Green</div>
+                <div class="saree-btn" style="background:#ec4899" onclick="selectColor('Pink')">🩷 Pink</div>
+                <div class="saree-btn" style="background:#8b5cf6" onclick="selectColor('Purple')">🟣 Purple</div>
+                <div class="saree-btn" style="background:#a855f7" onclick="selectColor('Rani')">🌸 Rani</div>
+                <div class="saree-btn" style="background:#92400e" onclick="selectColor('Maroon')">🟤 Maroon</div>
+            </div>
+            <div style="margin-top:6px;padding:4px 10px;background:rgba(99,102,241,0.08);border-radius:6px;font-size:12px;color:#818cf8">
+                Selected: <strong id="selectedColorDisplay">None</strong>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="generateSets()" style="margin-bottom:10px">⚡ Generate AI Sets</button>
+        <div id="generatedSets"></div>
+    </div>
+</div>
+
+<!-- ===== SALE PAGE ===== -->
+<div id="page-sale" class="page">
+    <div class="container">
+        <div class="page-title">🧾 New Sale</div>
+
+        <div class="card">
+            <div class="form-group"><label>👤 Customer Name</label><input id="customerName" class="form-input" placeholder="Customer name"></div>
+            <div class="form-group"><label>📱 Phone</label><input id="customerPhone" class="form-input" placeholder="Phone number"></div>
+        </div>
+
+        <div class="card">
+            <div class="search-add">
+                <input id="saleSearch" class="form-input" placeholder="🔍 Search SKU or name" style="flex:1" onkeyup="searchProductForSale()">
+                <button class="btn-scan" onclick="scanProductForSale()">📷</button>
+            </div>
+            <div id="saleSearchResults" style="margin-top:6px;max-height:120px;overflow-y:auto"></div>
+            <div id="cartItems" style="margin-top:10px"></div>
+
+            <div class="bill-total">
+                <div class="bill-row"><span>Subtotal</span><span id="saleSubtotal">₹0</span></div>
+                <div class="bill-row">
+                    <span>Discount</span>
+                    <div><input id="saleDiscount" class="discount-input" type="number" value="0" oninput="calcSaleTotal()">
+                        <select id="discountType" onchange="calcSaleTotal()" style="background:rgba(255,255,255,0.04);color:#fff;border:1px solid rgba(255,255,255,0.06);border-radius:4px;padding:2px 4px;font-size:11px">
+                            <option value="flat">₹</option><option value="percent">%</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="bill-grand"><span>Total</span><span id="saleTotal">₹0</span></div>
+            </div>
+
+            <div style="display:flex;gap:6px;margin-top:8px">
+                <button class="btn btn-success" onclick="saveSale()" style="flex:2">💾 Save Bill</button>
+                <button class="btn btn-secondary" onclick="clearCart()" style="flex:1">🗑️ Clear</button>
+            </div>
+        </div>
+
+        <div class="stitle">📜 Bill History</div>
+        <div id="billHistory"></div>
+    </div>
+</div>
+
+<!-- ===== MORE PAGE ===== -->
+<div id="page-more" class="page">
+    <div class="container">
+        <div class="page-title">☰ More</div>
+
+        <div class="card">
+            <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer" onclick="exportData()">📤 Export Data →</div>
+            <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer" onclick="importData()">📥 Import Data →</div>
+            <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer" onclick="showModal('report')">📊 Sales Reports →</div>
+            <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer" onclick="showModal('parcha')">📝 Daily Parcha →</div>
+            <div style="padding:10px 0;cursor:pointer;color:#ef4444" onclick="clearAll()">🗑️ Clear All Data →</div>
+        </div>
+
+        <div class="card" style="text-align:center;padding:16px">
+            <div style="font-size:36px">🏪</div>
+            <div style="font-weight:700">Bangle Store AI v1.0</div>
+            <div style="font-size:11px;color:#6b7280">100% Working</div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== BOTTOM NAV ===== -->
+<div class="bottom-nav">
+    <div class="nav-item active" onclick="goToPage('home')"><span class="ni">🏠</span><span class="nl">Home</span></div>
+    <div class="nav-item" onclick="goToPage('inventory')"><span class="ni">📦</span><span class="nl">Inventory</span></div>
+    <div class="nav-item" onclick="goToPage('ai')"><span class="ni">✨</span><span class="nl">AI</span></div>
+    <div class="nav-item" onclick="goToPage('sale')"><span class="ni">🧾</span><span class="nl">Sale</span></div>
+    <div class="nav-item" onclick="goToPage('more')"><span class="ni">☰</span><span class="nl">More</span></div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div id="modal" class="modal">
+    <div class="modal-content" id="modalContent"></div>
+</div>
+
+<script>
+// ============================================
+// DATA
+// ============================================
+
+let products = JSON.parse(localStorage.getItem('products')) || [];
+let sections = JSON.parse(localStorage.getItem('sections')) || [];
+let bills = JSON.parse(localStorage.getItem('bills')) || [];
+let templates = JSON.parse(localStorage.getItem('templates')) || [];
+let cart = [];
+let selectedColor = null;
+let tempImage = null;
+let editingId = null;
+
+// ============================================
+// INIT
+// ============================================
+
+// Default sections if empty
+if (sections.length === 0) {
+    sections = [
+        { id: 'sec1', name: '24 Pc Box' },
+        { id: 'sec2', name: '12 Pc Box' },
+        { id: 'sec3', name: 'Daily Use 24 Pc Box' },
+        { id: 'sec4', name: 'Other Inventory' }
+    ];
+    localStorage.setItem('sections', JSON.stringify(sections));
+}
+
+updateUI();
+
+// ============================================
+// NAVIGATION
+// ============================================
+
+function goToPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelector(`.nav-item[onclick="goToPage('${page}')"]`).classList.add('active');
+    if (page === 'inventory') renderInventory();
+    if (page === 'ai') { renderTemplates(); }
+    if (page === 'home') updateUI();
+    if (page === 'sale') { renderBillHistory(); renderCart(); }
+}
+
+// ============================================
+// MODAL
+// ============================================
+
+function showModal(type, data) {
+    const modal = document.getElementById('modal');
+    const content = document.getElementById('modalContent');
+    let html = '';
+
+    if (type === 'section') {
+        html = `
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-title">📁 New Section</div>
+            <div class="form-group"><label>Section Name</label><input id="secName" class="form-input" placeholder="e.g., Bridal Collection"></div>
+            <button class="btn btn-primary" onclick="addSection()">Create Section</button>
+        `;
+    }
+    else if (type === 'renameSection') {
+        const s = sections.find(x => x.id === data);
+        html = `
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-title">✏️ Rename Section</div>
+            <div class="form-group"><label>New Name</label><input id="renameSec" class="form-input" value="${s?.name||''}"></div>
+            <button class="btn btn-primary" onclick="renameSection('${data}')">Update</button>
+        `;
+    }
+    else if (type === 'product') {
+        let opts = sections.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        html = `
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-title">➕ Add Product</div>
+            <div class="form-group"><label>Product Image</label>
+                <div class="upload-area" onclick="document.getElementById('prodImgInput').click()">
+                    <span class="ui">📷</span><span class="ut">Choose Image</span>
+                </div>
+                <input type="file" id="prodImgInput" accept="image/*" style="display:none" onchange="handleProdImage(event)">
+                <div id="prodImgPreview" class="preview-img"></div>
+            </div>
+            <div class="form-group"><label>Product Name</label><input id="prodName" class="form-input" placeholder="e.g., Velvet Bangle"></div>
+            <div class="form-group"><label>Colour</label>
+                <select id="prodColor" class="form-select">
+                    <option value="">Select</option>
+                    <option value="Red">🔴 Red</option><option value="Blue">🔵 Blue</option>
+                    <option value="Gold">🟡 Gold</option><option value="Green">🟢 Green</option>
+                    <option value="Pink">🩷 Pink</option><option value="Purple">🟣 Purple</option>
+                    <option value="Rani">🌸 Rani</option><option value="Maroon">🟤 Maroon</option>
+                </select>
+            </div>
+            <div class="form-group"><label>SKU</label><input id="prodSKU" class="form-input" placeholder="e.g., VB-RANI-24"></div>
+            <div class="form-group"><label>Size</label><input id="prodSize" class="form-input" placeholder="e.g., 2.4"></div>
+            <div class="form-group"><label>Quantity</label><input id="prodQty" class="form-input" type="number" value="0"></div>
+            <div class="form-group"><label>Purchase Price (₹)</label><input id="prodPurchase" class="form-input" type="number" value="0"></div>
+            <div class="form-group"><label>Selling Price (₹)</label><input id="prodPrice" class="form-input" type="number" value="0"></div>
+            <div class="form-group"><label>Section</label><select id="prodSection" class="form-select"><option value="">Select</option>${opts}</select></div>
+            <div class="form-group"><label>Notes</label><input id="prodNotes" class="form-input" placeholder="Optional notes"></div>
+            <button class="btn btn-primary" onclick="addProduct()">💾 Save Product</button>
+        `;
+    }
+    else if (type === 'editProduct') {
+        const p = products.find(x => x.id === data);
+        if (!p) return;
+        let opts = sections.map(s => `<option value="${s.id}" ${s.id===p.sectionId?'selected':''}>${s.name}</option>`).join('');
+        html = `
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-title">✏️ Edit Product</div>
+            <div class="form-group"><label>Product Image</label>
+                <div class="upload-area" onclick="document.getElementById('editImgInput').click()">
+                    <span class="ui">📷</span><span class="ut">${p.image ? 'Change Image' : 'Choose Image'}</span>
+                </div>
+                <input type="file" id="editImgInput" accept="image/*" style="display:none" onchange="handleEditImage(event)">
+                <div id="editImgPreview" class="preview-img">${p.image ? `<img src="${p.image}"><button onclick="removeEditImage()" style="background:#ef4444;border:none;color:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer">✕</button>` : ''}</div>
+            </div>
+            <div class="form-group"><label>Name</label><input id="editPName" class="form-input" value="${p.name}"></div>
+            <div class="form-group"><label>Colour</label>
+                <select id="editPColor" class="form-select">
+                    <option value="">Select</option>
+                    <option value="Red" ${p.color==='Red'?'selected':''}>🔴 Red</option>
+                    <option value="Blue" ${p.color==='Blue'?'selected':''}>🔵 Blue</option>
+                    <option value="Gold" ${p.color==='Gold'?'selected':''}>🟡 Gold</option>
+                    <option value="Green" ${p.color==='Green'?'selected':''}>🟢 Green</option>
+                    <option value="Pink" ${p.color==='Pink'?'selected':''}>🩷 Pink</option>
+                    <option value="Purple" ${p.color==='Purple'?'selected':''}>🟣 Purple</option>
+                    <option value="Rani" ${p.color==='Rani'?'selected':''}>🌸 Rani</option>
+                    <option value="Maroon" ${p.color==='Maroon'?'selected':''}>🟤 Maroon</option>
+                </select>
+            </div>
+            <div class="form-group"><label>SKU</label><input id="editPSKU" class="form-input" value="${p.sku}"></div>
+            <div class="form-group"><label>Size</label><input id="editPSize" class="form-input" value="${p.size||''}"></div>
+            <div class="form-group"><label>Quantity</label><input id="editPQty" class="form-input" type="number" value="${p.stock||0}"></div>
+            <div class="form-group"><label>Purchase Price</label><input id="editPPurchase" class="form-input" type="number" value="${p.purchase||0}"></div>
+            <div class="form-group"><label>Selling Price</label><input id="editPPrice" class="form-input" type="number" value="${p.price||0}"></div>
+            <div class="form-group"><label>Section</label><select id="editPSection" class="form-select">${opts}</select></div>
+            <div class="form-group"><label>Notes</label><input id="editPNotes" class="form-input" value="${p.notes||''}"></div>
+            <button class="btn btn-primary" onclick="saveEditProduct('${data}')">💾 Save</button>
+            <button class="btn btn-danger" onclick="deleteProduct('${data}')" style="margin-top:6px">🗑️ Delete</button>
+        `;
+        document.getElementById('modal').classList.add('show');
+        return;
+    }
+    else if (type === 'bulk') {
+        let opts = sections.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        html = `
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-title">📚 Bulk Add</div>
+            <div style="display:flex;gap:8px;margin-bottom:12px">
+                <button class="btn btn-secondary btn-sm" onclick="bulkAI()" style="flex:1">🖼️ AI Import</button>
+                <button class="btn btn-secondary btn-sm" onclick="bulkScan()" style="flex:1">📷 Scan & Add</button>
+            </div>
+            <div class="form-group"><label>Section</label><select id="bulkSection" class="form-select"><option value="">Select</option>${opts}</select></div>
+            <div class="form-group"><label>Products (one per line)</label>
+                <textarea id="bulkText" rows="5" class="form-textarea" placeholder="Velvet Bangle,VB-RANI-24,Rani,2.4,12,499,399&#10;Velvet Bangle,VB-MAR-26,Maroon,2.6,8,599,499"></textarea>
+                <div style="font-size:10px;color:#6b7280;margin-top:3px">Format: Name,SKU,Colour,Size,Stock,Price,Purchase</div>
+            </div>
+            <button class="btn btn-primary" onclick="bulkAdd()">📥 Add All</button>
+        `;
+    }
+    else if (type === 'template') {
+        html = `
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-title">📐 ${data ? 'Edit' : 'Add'} Template</div>
+            <div class="form-group"><label>Template Name</label><input id="tmpName" class="form-input" placeholder="e.g., Round Set"></div>
+            <div class="form-group"><label>Description</label><input id="tmpDesc" class="form-input" placeholder="e.g., 8 bangles in round pattern"></div>
+            <div class="form-group"><label>Positions (comma separated)</label><input id="tmpPos" class="form-input" placeholder="e.g., 1,2,3,4,5,6,7,8"></div>
+            <div class="form-group"><label>Template Image</label>
+                <div class="upload-area" onclick="document.getElementById('tmpImgInput').click()">
+                    <span class="ui">🖼️</span><span class="ut">Upload Image</span>
+                </div>
+                <input type="file" id="tmpImgInput" accept="image/*" style="display:none" onchange="handleTmpImage(event)">
+                <div id="tmpImgPreview" class="preview-img"></div>
+            </div>
+            <button class="btn btn-primary" onclick="saveTemplate()">💾 Save Template</button>
+        `;
+    }
+    else if (type === 'report') {
+        const totalSales = bills.reduce((s,b) => s + (b.total||0), 0);
+        const totalBills = bills.length;
+        const totalItems = bills.reduce((s,b) => s + (b.items?.length||0), 0);
+        html = `
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-title">📊 Sales Reports</div>
+            <div class="card" style="margin-bottom:6px">
+                <div style="font-size:12px;color:#6b7280">💰 Total Sales</div>
+                <div style="font-size:22px;font-weight:800;color:#34d399">₹${totalSales}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                <div class="card"><div style="font-size:11px;color:#6b7280">📄 Bills</div><div style="font-size:18px;font-weight:700">${totalBills}</div></div>
+                <div class="card"><div style="font-size:11px;color:#6b7280">📦 Items Sold</div><div style="font-size:18px;font-weight:700">${totalItems}</div></div>
+            </div>
+            <div class="card" style="max-height:150px;overflow-y:auto">
+                <div style="font-size:12px;color:#6b7280;margin-bottom:4px">📋 Recent Bills</div>
+                ${bills.slice(-5).reverse().map(b => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:12px"><span>#${b.id}</span><span>₹${b.total}</span><span style="color:#6b7280">${b.customer||'Walk-in'}</span></div>`).join('')}
+                ${bills.length===0 ? '<div style="color:#6b7280;font-size:12px">No bills yet</div>' : ''}
+            </div>
+            <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+        `;
+    }
+    else if (type === 'parcha') {
+        html = `
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-title">📝 Daily Parcha</div>
+            <div class="form-group"><label>Today's Note</label>
+                <textarea id="parchaText" rows="4" class="form-textarea" placeholder="Write your daily note...&#10;e.g., Aaj 5 green bangle bike."></textarea>
+            </div>
+            <div style="display:flex;gap:6px">
+                <button class="btn btn-primary" onclick="saveParcha()" style="flex:2">💾 Save Note</button>
+                <button class="btn btn-secondary" onclick="loadParcha()" style="flex:1">📖 Load</button>
+            </div>
+            <div id="parchaDisplay" style="margin-top:8px;padding:10px;background:rgba(255,255,255,0.02);border-radius:8px;font-size:13px;color:#9ca3af;max-height:120px;overflow-y:auto"></div>
+        `;
+    }
+
+    content.innerHTML = html;
+    modal.classList.add('show');
+}
+
+function closeModal() {
+    document.getElementById('modal').classList.remove('show');
+    tempImage = null;
+}
+
+// ============================================
+// SECTIONS
+// ============================================
+
+function addSection() {
+    const name = document.getElementById('secName').value.trim();
+    if (!name) { alert('Enter section name'); return; }
+    if (sections.some(s => s.name.toLowerCase() === name.toLowerCase())) { alert('Section exists!'); return; }
+    sections.push({ id: 'sec' + Date.now(), name });
+    localStorage.setItem('sections', JSON.stringify(sections));
+    closeModal();
+    updateUI();
+}
+
+function renameSection(id) {
+    const newName = document.getElementById('renameSec').value.trim();
+    if (!newName) { alert('Enter new name'); return; }
+    const s = sections.find(x => x.id === id);
+    if (s) s.name = newName;
+    localStorage.setItem('sections', JSON.stringify(sections));
+    closeModal();
+    updateUI();
+}
+
+function deleteSection(id) {
+    if (!confirm('Delete section and all products?')) return;
+    const s = sections.find(x => x.id === id);
+    products = products.filter(p => p.sectionId !== id);
+    sections = sections.filter(x => x.id !== id);
+    localStorage.setItem('sections', JSON.stringify(sections));
+    localStorage.setItem('products', JSON.stringify(products));
+    updateUI();
+}
+
+// ============================================
+// PRODUCTS
+// ============================================
+
+let prodImageData = null;
+let editImageData = null;
+
+function handleProdImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        prodImageData = ev.target.result;
+        document.getElementById('prodImgPreview').innerHTML = `<img src="${ev.target.result}"><button onclick="removeProdImage()" style="background:#ef4444;border:none;color:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer">✕</button>`;
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeProdImage() {
+    prodImageData = null;
+    document.getElementById('prodImgPreview').innerHTML = '';
+    document.getElementById('prodImgInput').value = '';
+}
+
+function handleEditImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        editImageData = ev.target.result;
+        document.getElementById('editImgPreview').innerHTML = `<img src="${ev.target.result}"><button onclick="removeEditImage()" style="background:#ef4444;border:none;color:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer">✕</button>`;
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeEditImage() {
+    editImageData = null;
+    document.getElementById('editImgPreview').innerHTML = '';
+    document.getElementById('editImgInput').value = '';
+}
+
+function addProduct() {
+    const name = document.getElementById('prodName').value.trim();
+    const sku = document.getElementById('prodSKU').value.trim();
+    const color = document.getElementById('prodColor').value;
+    const size = document.getElementById('prodSize').value.trim();
+    const qty = parseInt(document.getElementById('prodQty').value) || 0;
+    const price = parseFloat(document.getElementById('prodPrice').value) || 0;
+    const purchase = parseFloat(document.getElementById('prodPurchase').value) || 0;
+    const sectionId = document.getElementById('prodSection').value;
+    const notes = document.getElementById('prodNotes').value.trim();
+
+    if (!name) { alert('Enter product name'); return; }
+    if (!sku) { alert('Enter SKU'); return; }
+    if (!sectionId) { alert('Select section'); return; }
+    if (products.some(p => p.sku === sku)) { alert('SKU exists!'); return; }
+
+    products.push({
+        id: 'p' + Date.now(),
+        name, sku, color, size, stock: qty,
+        price, purchase, sectionId, notes,
+        image: prodImageData || null,
+        lowStockLimit: 5,
+        created: new Date().toISOString()
+    });
+
+    localStorage.setItem('products', JSON.stringify(products));
+    prodImageData = null;
+    closeModal();
+    updateUI();
+}
+
+function saveEditProduct(id) {
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+
+    p.name = document.getElementById('editPName').value.trim();
+    p.sku = document.getElementById('editPSKU').value.trim();
+    p.color = document.getElementById('editPColor').value;
+    p.size = document.getElementById('editPSize').value.trim();
+    p.stock = parseInt(document.getElementById('editPQty').value) || 0;
+    p.price = parseFloat(document.getElementById('editPPrice').value) || 0;
+    p.purchase = parseFloat(document.getElementById('editPPurchase').value) || 0;
+    p.sectionId = document.getElementById('editPSection').value;
+    p.notes = document.getElementById('editPNotes').value.trim();
+    if (editImageData) { p.image = editImageData; editImageData = null; }
+
+    localStorage.setItem('products', JSON.stringify(products));
+    closeModal();
+    updateUI();
+}
+
+function deleteProduct(id) {
+    if (!confirm('Delete product?')) return;
+    products = products.filter(p => p.id !== id);
+    localStorage.setItem('products', JSON.stringify(products));
+    closeModal();
+    updateUI();
+}
+
+// ============================================
+// BULK ADD
+// ============================================
+
+function bulkAdd() {
+    const sectionId = document.getElementById('bulkSection').value;
+    const text = document.getElementById('bulkText').value;
+    if (!sectionId) { alert('Select section'); return; }
+    if (!text.trim()) { alert('Enter products'); return; }
+
+    let added = 0, errors = [];
+    text.split('\n').filter(l => l.trim()).forEach(line => {
+        const parts = line.split(',').map(s => s.trim());
+        if (parts.length < 4) { errors.push('Invalid: ' + line); return; }
+        const [name, sku, color, size, stock, price, purchase] = parts;
+        if (products.some(p => p.sku === sku)) { errors.push('SKU exists: ' + sku); return; }
+        products.push({
+            id: 'p' + Date.now() + Math.random().toString(36).substr(2,3),
+            name, sku, color: color||'', size: size||'',
+            stock: parseInt(stock)||0, price: parseFloat(price)||0,
+            purchase: parseFloat(purchase)||0, sectionId,
+            image: null, notes: '', lowStockLimit: 5
+        });
+        added++;
+    });
+
+    localStorage.setItem('products', JSON.stringify(products));
+    closeModal();
+    updateUI();
+    alert('✅ Added ' + added + ' products' + (errors.length ? '\nErrors:\n' + errors.join('\n') : ''));
+}
+
+function bulkAI() {
+    alert('🖼️ AI Image/File Import\n\n1. Upload product image/screenshot\n2. AI reads data\n3. Review & Add to Inventory');
+    // In real app, this would open file picker with AI processing
+}
+
+function bulkScan() {
+    alert('📷 Scan & Add\n\n1. Scan QR/SKU\n2. Product identified\n3. Add to inventory');
+    // In real app, this would open camera
+}
+
+// ============================================
+// TEMPLATES
+// ============================================
+
+let tmpImageData = null;
+
+function handleTmpImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        tmpImageData = ev.target.result;
+        document.getElementById('tmpImgPreview').innerHTML = `<img src="${ev.target.result}"><button onclick="removeTmpImage()" style="background:#ef4444;border:none;color:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer">✕</button>`;
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeTmpImage() {
+    tmpImageData = null;
+    document.getElementById('tmpImgPreview').innerHTML = '';
+    document.getElementById('tmpImgInput').value = '';
+}
+
+function saveTemplate() {
+    const name = document.getElementById('tmpName').value.trim();
+    const desc = document.getElementById('tmpDesc').value.trim();
+    const pos = document.getElementById('tmpPos').value.trim();
+
+    if (!name) { alert('Enter template name'); return; }
+    if (!tmpImageData) { alert('Upload image'); return; }
+    const positions = pos.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0);
+    if (positions.length === 0) { alert('Enter valid positions'); return; }
+
+    templates.push({
+        id: 't' + Date.now(),
+        name, desc: desc || 'Set Pattern',
+        positions, image: tmpImageData
+    });
+
+    localStorage.setItem('templates', JSON.stringify(templates));
+    tmpImageData = null;
+    closeModal();
+    renderTemplates();
+    updateTemplateCount();
+}
+
+function deleteTemplate(id) {
+    if (!confirm('Delete template?')) return;
+    templates = templates.filter(t => t.id !== id);
+    localStorage.setItem('templates', JSON.stringify(templates));
+    renderTemplates();
+    updateTemplateCount();
+}
+
+function renderTemplates() {
+    const container = document.getElementById('templateList');
+    if (!container) return;
+    updateTemplateCount();
+
+    if (templates.length === 0) {
+        container.innerHTML = `<div class="empty"><span class="ei">📐</span><div class="et">No templates</div><div class="ed">Add design patterns</div></div>`;
+        return;
+    }
+
+    container.innerHTML = templates.map(t => `
+        <div class="template-card">
+            <div class="timg">${t.image ? `<img src="${t.image}">` : '🖼️'}</div>
+            <div class="tname">${t.name}</div>
+            <div class="tpos">${t.positions.length} positions</div>
+            <div class="tacts">
+                <button class="tedit" onclick="editTemplate('${t.id}')">✏️</button>
+                <button class="tdel" onclick="deleteTemplate('${t.id}')">🗑️</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function editTemplate(id) {
+    const t = templates.find(x => x.id === id);
+    if (!t) return;
+    // Reuse modal with edit
+    showModal('template');
+    // Pre-fill values after modal opens
+    setTimeout(() => {
+        document.getElementById('tmpName').value = t.name;
+        document.getElementById('tmpDesc').value = t.desc || '';
+        document.getElementById('tmpPos').value = t.positions.join(', ');
+        if (t.image) {
+            document.getElementById('tmpImgPreview').innerHTML = `<img src="${t.image}"><button onclick="removeTmpImage()" style="background:#ef4444;border:none;color:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer">✕</button>`;
+            tmpImageData = t.image;
+        }
+        // Override save to update
+        const btn = document.querySelector('#modalContent .btn-primary');
+        if (btn) {
+            btn.textContent = '💾 Update Template';
+            btn.onclick = function() { updateTemplate(id); };
+        }
+    }, 100);
+}
+
+function updateTemplate(id) {
+    const t = templates.find(x => x.id === id);
+    if (!t) return;
+    const name = document.getElementById('tmpName').value.trim();
+    const desc = document.getElementById('tmpDesc').value.trim();
+    const pos = document.getElementById('tmpPos').value.trim();
+
+    if (!name) { alert('Enter name'); return; }
+    const positions = pos.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0);
+    if (positions.length === 0) { alert('Enter valid positions'); return; }
+
+    t.name = name;
+    t.desc = desc || 'Set Pattern';
+    t.positions = positions;
+    if (tmpImageData) { t.image = tmpImageData; tmpImageData = null; }
+
+    localStorage.setItem('templates', JSON.stringify(templates));
+    closeModal();
+    renderTemplates();
+    updateTemplateCount();
+}
+
+function updateTemplateCount() {
+    const el = document.getElementById('templateCount');
+    if (el) el.textContent = templates.length;
+}
+
+// ============================================
+// AI SET MAKER
+// ============================================
+
+function selectColor(color) {
+    selectedColor = color;
+    document.getElementById('selectedColorDisplay').textContent = color + ' 🔴';
+    document.querySelectorAll('.saree-btn').forEach(el => {
+        el.classList.remove('selected');
+        if (el.textContent.includes(color)) el.classList.add('selected');
+    });
+}
+
+function generateSets() {
+    const container = document.getElementById('generatedSets');
+
+    if (!selectedColor) { alert('Select saree colour first!'); return; }
+
+    const matching = products.filter(p => p.color && p.color.toLowerCase() === selectedColor.toLowerCase() && p.stock > 0);
+
+    if (matching.length === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center;padding:20px;border-color:rgba(239,68,68,0.3)"><div style="font-size:36px">😅</div><div style="color:#f87171">No matching bangles found!</div><div style="font-size:12px;color:#6b7280">Colour: ${selectedColor}</div></div>`;
+        return;
+    }
+
+    if (templates.length === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center;padding:20px;border-color:rgba(239,68,68,0.3)"><div style="font-size:36px">📐</div><div style="color:#f87171">No design templates!</div><div style="font-size:12px;color:#6b7280">Add templates first</div></div>`;
+        return;
+    }
+
+    let html = '';
+    let count = 0;
+    let genData = [];
+
+    templates.forEach((template, idx) => {
+        const totalStock = matching.reduce((s, p) => s + p.stock, 0);
+        const pieces = template.positions.length || 8;
+        const maxSets = Math.floor(totalStock / pieces);
+        if (maxSets < 1) return;
+        count++;
+
+        const selected = [];
+        let copy = matching.map(p => ({...p}));
+        for (let i = 0; i < pieces; i++) {
+            const avail = copy.filter(p => p.stock > 0);
+            if (avail.length === 0) break;
+            const pick = avail[Math.floor(Math.random() * avail.length)];
+            const idx2 = copy.indexOf(pick);
+            if (idx2 > -1) { copy[idx2].stock--; selected.push(pick); }
+        }
+        if (selected.length < 2) return;
+
+        const price = selected.reduce((s, p) => s + (p.price || 0), 0) + 100;
+        genData.push({ template, selected, maxSets, price });
+
+        html += `
+            <div class="set-card">
+                <div class="set-header">
+                    <span class="set-name">🎨 ${template.name} - ${selectedColor}</span>
+                    <span class="set-badge">${maxSets} sets</span>
+                </div>
+                <div class="set-preview">
+                    ${selected.map((b, i) => `<div class="bangle" style="background:${getColorHex(b.color)}">${i+1}</div>`).join('')}
+                </div>
+                <div style="font-size:11px;color:#6b7280;margin:4px 0">${template.desc || ''} • ${selected.length} pieces</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+                    <div><span style="font-size:12px;color:#6b7280">Price</span><span class="set-price"> ₹${price}</span></div>
+                    <div class="set-actions">
+                        <button class="pre" onclick="previewSet(${idx})">👁️</button>
+                        <button class="add" onclick="addSetToInventory(${idx})">➕ Add</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    if (count === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center;padding:20px"><div style="color:#f87171">Not enough stock!</div></div>`;
+        return;
+    }
+
+    container.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0">
+            <span style="font-size:13px;color:#6b7280">🎯 Found ${count} matching sets</span>
+            <button class="btn-success btn-sm" onclick="addAllSets()">📦 Add All</button>
+        </div>
+        ${html}
+    `;
+
+    window._setData = { templates, color: selectedColor, genData };
+}
+
+function getColorHex(color) {
+    const map = { 'Red':'#ef4444','Blue':'#3b82f6','Gold':'#f59e0b','Green':'#22c55e','Pink':'#ec4899','Purple':'#8b5cf6','Rani':'#a855f7','Maroon':'#92400e' };
+    return map[color] || '#6b7280';
+}
+
+function previewSet(idx) {
+    const data = window._setData;
+    if (!data || !data.genData || !data.genData[idx]) { alert('No data'); return; }
+    const d = data.genData[idx];
+    alert(
+        '🎨 SET PREVIEW\n' +
+        '━━━━━━━━━━━━━━━━━━━━━━\n' +
+        'Pattern: ' + d.template.name + '\n' +
+        'Colour: ' + data.color + '\n' +
+        'Pieces: ' + d.selected.length + ' bangles\n' +
+        'Sets: ' + d.maxSets + '\n' +
+        'Price: ₹' + d.price + '\n' +
+        '━━━━━━━━━━━━━━━━━━━━━━\n' +
+        d.selected.map((b, i) => (i+1) + '. ' + b.name + ' (' + b.color + ')').join('\n')
+    );
+}
+
+function addSetToInventory(idx) {
+    const data = window._setData;
+    if (!data || !data.genData || !data.genData[idx]) { alert('Generate sets first!'); return; }
+    const d = data.genData[idx];
+
+    let sec = sections.find(s => s.name === 'AI Sets');
+    if (!sec) { sec = { id: 'sec' + Date.now(), name: 'AI Sets' }; sections.push(sec); localStorage.setItem('sections', JSON.stringify(sections)); }
+
+    const p = {
+        id: 'set' + Date.now(),
+        name: d.template.name + ' (' + data.color + ' Set)',
+        sku: 'SET-' + Date.now().toString().slice(-6),
+        color: data.color,
+        size: 'Set',
+        stock: d.maxSets,
+        price: d.price,
+        purchase: 0,
+        sectionId: sec.id,
+        image: d.template.image || null,
+        notes: 'AI Generated Set',
+        lowStockLimit: 2,
+        isSet: true
+    };
+
+    products.push(p);
+    localStorage.setItem('products', JSON.stringify(products));
+    updateUI();
+    alert('✅ Set added to inventory!');
+}
+
+function addAllSets() {
+    const data = window._setData;
+    if (!data || !data.genData) { alert('Generate sets first!'); return; }
+
+    let sec = sections.find(s => s.name === 'AI Sets');
+    if (!sec) { sec = { id: 'sec' + Date.now(), name: 'AI Sets' }; sections.push(sec); localStorage.setItem('sections', JSON.stringify(sections)); }
+
+    let added = 0;
+    data.genData.forEach((d, i) => {
+        products.push({
+            id: 'set' + Date.now() + i,
+            name: d.template.name + ' (' + data.color + ' Set)',
+            sku: 'SET-' + Date.now().toString().slice(-6) + i,
+            color: data.color,
+            size: 'Set',
+            stock: d.maxSets,
+            price: d.price,
+            purchase: 0,
+            sectionId: sec.id,
+            image: d.template.image || null,
+            notes: 'AI Generated Set',
+            lowStockLimit: 2,
+            isSet: true
+        });
+        added++;
+    });
+
+    localStorage.setItem('products', JSON.stringify(products));
+    localStorage.setItem('sections', JSON.stringify(sections));
+    updateUI();
+    alert('✅ Added ' + added + ' sets to inventory!');
+}
+
+// ============================================
+// SALE / BILLING
+// ============================================
+
+function searchProductForSale() {
+    const query = document.getElementById('saleSearch').value.trim().toLowerCase();
+    const container = document.getElementById('saleSearchResults');
+    if (!query) { container.innerHTML = ''; return; }
+
+    const results = products.filter(p =>
+        p.name.toLowerCase().includes(query) ||
+        p.sku.toLowerCase().includes(query) ||
+        (p.color && p.color.toLowerCase().includes(query))
+    ).slice(0, 5);
+
+    if (results.length === 0) { container.innerHTML = '<div style="color:#6b7280;font-size:12px;padding:4px">No results</div>'; return; }
+
+    container.innerHTML = results.map(p => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer" onclick="addToCart('${p.id}')">
+            <div><span style="font-size:13px">${p.name}</span> <span style="font-size:10px;color:#6b7280">${p.sku}</span></div>
+            <div><span style="font-size:12px;color:#818cf8">₹${p.price}</span> <span style="font-size:10px;color:#6b7280">${p.stock} left</span></div>
+        </div>
+    `).join('');
+}
+
+function scanProductForSale() {
+    const sku = prompt('Enter SKU or product name:');
+    if (!sku) return;
+    const p = products.find(pr => pr.sku.toLowerCase().includes(sku.toLowerCase()) || pr.name.toLowerCase().includes(sku.toLowerCase()));
+    if (!p) { alert('Product not found!'); return; }
+    if (p.stock < 1) { alert('Out of stock!'); return; }
+    addToCart(p.id);
+}
+
+function addToCart(id) {
+    const p = products.find(pr => pr.id === id);
+    if (!p) return;
+    if (p.stock < 1) { alert('Out of stock!'); return; }
+
+    const existing = cart.find(c => c.id === id);
+    if (existing) {
+        if (existing.qty >= p.stock) { alert('Not enough stock!'); return; }
+        existing.qty++;
+    } else {
+        cart.push({ ...p, qty: 1 });
+    }
+
+    document.getElementById('saleSearch').value = '';
+    document.getElementById('saleSearchResults').innerHTML = '';
+    renderCart();
+}
+
+function renderCart() {
+    const container = document.getElementById('cartItems');
+
+    if (cart.length === 0) {
+        container.innerHTML = '<div style="color:#6b7280;text-align:center;padding:12px;font-size:13px">Cart is empty</div>';
+        calcSaleTotal();
+        return;
+    }
+
+    container.innerHTML = cart.map((item, idx) => `
+        <div class="pitem">
+            <div class="pinfo">
+                <div class="pname">${item.name}</div>
+                <div class="psku">₹${item.price} × ${item.qty}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+                <button onclick="changeQty(${idx}, -1)" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:4px;color:#fff;padding:0 6px;cursor:pointer">−</button>
+                <span style="font-weight:700;font-size:14px;min-width:20px;text-align:center">${item.qty}</span>
+                <button onclick="changeQty(${idx}, 1)" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:4px;color:#fff;padding:0 6px;cursor:pointer">+</button>
+                <span style="font-weight:700;color:#818cf8;min-width:50px;text-align:right">₹${item.price * item.qty}</span>
+                <button onclick="removeFromCart(${idx})" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:16px">✕</button>
+            </div>
+        </div>
+    `).join('');
+
+    calcSaleTotal();
+}
+
+function changeQty(idx, change) {
+    const item = cart[idx];
+    if (!item) return;
+    const newQty = item.qty + change;
+    if (newQty < 1) { removeFromCart(idx); return; }
+    if (newQty > item.stock) { alert('Not enough stock!'); return; }
+    item.qty = newQty;
+    renderCart();
+}
+
+function removeFromCart(idx) {
+    cart.splice(idx, 1);
+    renderCart();
+}
+
+function clearCart() {
+    if (cart.length === 0) return;
+    if (!confirm('Clear cart?')) return;
+    cart = [];
+    renderCart();
+}
+
+function calcSaleTotal() {
+    const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+    const discount = parseFloat(document.getElementById('saleDiscount').value) || 0;
+    const type = document.getElementById('discountType').value;
+
+    let total = subtotal;
+    if (type === 'percent') {
+        total = subtotal - (subtotal * discount / 100);
+    } else {
+        total = subtotal - discount;
+    }
+    total = Math.max(0, total);
+
+    document.getElementById('saleSubtotal').textContent = '₹' + subtotal;
+    document.getElementById('saleTotal').textContent = '₹' + Math.round(total);
+}
+
+function saveSale() {
+    if (cart.length === 0) { alert('Cart is empty!'); return; }
+
+    const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+    const discount = parseFloat(document.getElementById('saleDiscount').value) || 0;
+    const type = document.getElementById('discountType').value;
+    let total = subtotal;
+    if (type === 'percent') { total = subtotal - (subtotal * discount / 100); } else { total = subtotal - discount; }
+    total = Math.max(0, total);
+
+    const bill = {
+        id: 'BILL-' + Date.now().toString().slice(-6),
+        date: new Date().toLocaleString(),
+        customer: document.getElementById('customerName').value || 'Walk-in',
+        phone: document.getElementById('customerPhone').value || '',
+        items: cart.map(i => ({ ...i })),
+        subtotal: subtotal,
+        discount: discount,
+        discountType: type,
+        total: Math.round(total),
+        payment: 'Cash'
+    };
+
+    // Deduct stock
+    cart.forEach(item => {
+        const p = products.find(pr => pr.id === item.id);
+        if (p) p.stock = Math.max(0, p.stock - item.qty);
+    });
+
+    bills.push(bill);
+    localStorage.setItem('bills', JSON.stringify(bills));
+    localStorage.setItem('products', JSON.stringify(products));
+
+    cart = [];
+    document.getElementById('customerName').value = '';
+    document.getElementById('customerPhone').value = '';
+    document.getElementById('saleDiscount').value = '0';
+    renderCart();
+    renderBillHistory();
+    updateUI();
+    alert('✅ Bill saved! Total: ₹' + Math.round(total));
+}
+
+function renderBillHistory() {
+    const container = document.getElementById('billHistory');
+    if (!container) return;
+
+    if (bills.length === 0) {
+        container.innerHTML = '<div class="empty"><span class="ei">📜</span><div class="et">No bills yet</div></div>';
+        return;
+    }
+
+    container.innerHTML = bills.slice(-5).reverse().map(b => `
+        <div class="card" style="cursor:pointer;padding:10px 14px" onclick="viewBill('${b.id}')">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <div><span style="font-weight:700">#${b.id}</span> <span style="font-size:11px;color:#6b7280">${b.date}</span></div>
+                <div><span style="font-weight:700;color:#34d399">₹${b.total}</span> <span style="font-size:11px;color:#6b7280">${b.customer}</span></div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function viewBill(id) {
+    const b = bills.find(x => x.id === id);
+    if (!b) return;
+    alert(
+        '🧾 BILL DETAILS\n' +
+        '━━━━━━━━━━━━━━━━━━━━━━\n' +
+        'Bill: ' + b.id + '\n' +
+        'Date: ' + b.date + '\n' +
+        'Customer: ' + b.customer + '\n' +
+        'Phone: ' + (b.phone || 'N/A') + '\n' +
+        '━━━━━━━━━━━━━━━━━━━━━━\n' +
+        b.items.map(i => '  ' + i.name + ' × ' + i.qty + ' = ₹' + (i.price * i.qty)).join('\n') + '\n' +
+        '━━━━━━━━━━━━━━━━━━━━━━\n' +
+        'Subtotal: ₹' + b.subtotal + '\n' +
+        'Discount: ' + b.discount + (b.discountType === 'percent' ? '%' : '₹') + '\n' +
+        'TOTAL: ₹' + b.total + '\n' +
+        '━━━━━━━━━━━━━━━━━━━━━━'
+    );
+}
+
+// ============================================
+// SEARCH / FILTERS
+// ============================================
+
+function globalSearch() {
+    const query = document.getElementById('globalSearch').value.trim().toLowerCase();
+    if (!query) { renderInventory(); return; }
+
+    const results = products.filter(p =>
+        p.name.toLowerCase().includes(query) ||
+        p.sku.toLowerCase().includes(query) ||
+        (p.color && p.color.toLowerCase().includes(query))
+    );
+
+    const container = document.getElementById('homeSections');
+    if (results.length === 0) {
+        container.innerHTML = '<div class="empty"><span class="ei">🔍</span><div class="et">No results</div></div>';
+        return;
+    }
+
+    container.innerHTML = results.slice(0, 6).map(p => `
+        <div class="scard">
+            <div class="shead"><span class="sname">${p.name}</span><span class="scount">${p.stock} pcs</span></div>
+            <div style="padding:8px 14px;font-size:12px;color:#6b7280">SKU: ${p.sku} • ${p.color||''} • ₹${p.price}</div>
+        </div>
+    `).join('');
+}
+
+function renderInventory() {
+    const container = document.getElementById('inventoryList');
+    const search = document.getElementById('invSearch').value.toLowerCase();
+    const filterSection = document.getElementById('filterSection').value;
+    const filterColor = document.getElementById('filterColor').value;
+    const filterStock = document.getElementById('filterStock').value;
+
+    // Update filter options
+    const fs = document.getElementById('filterSection');
+    if (fs) {
+        const v = fs.value;
+        fs.innerHTML = `<option value="">All Sections</option>` + sections.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        fs.value = v;
+    }
+
+    let filtered = products;
+    if (search) filtered = filtered.filter(p => p.name.toLowerCase().includes(search) || p.sku.toLowerCase().includes(search));
+    if (filterSection) filtered = filtered.filter(p => p.sectionId === filterSection);
+    if (filterColor) filtered = filtered.filter(p => p.color === filterColor);
+    if (filterStock === 'low') filtered = filtered.filter(p => p.stock > 0 && p.stock <= (p.lowStockLimit || 5));
+    if (filterStock === 'out') filtered = filtered.filter(p => p.stock === 0);
+
+    if (sections.length === 0) {
+        container.innerHTML = `<div class="empty"><span class="ei">📁</span><div class="et">No sections</div><div class="ed">Create a section first</div></div>`;
+        return;
+    }
+
+    let html = '';
+    sections.forEach(section => {
+        const sp = filtered.filter(p => p.sectionId === section.id);
+        if (sp.length === 0 && !search && !filterSection) {
+            html += `
+                <div class="scard">
+                    <div class="shead">
+                        <span class="sname">📁 ${section.name}</span>
+                        <div style="display:flex;align-items:center;gap:6px">
+                            <span class="scount">0</span>
+                            <div class="sacts">
+                                <button class="ren" onclick="showModal('renameSection','${section.id}')">✏️</button>
+                                <button class="del" onclick="deleteSection('${section.id}')">🗑️</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="padding:10px 14px;text-align:center;color:#6b7280;font-size:12px">No products</div>
+                </div>
+            `;
+            return;
+        }
+        if (sp.length === 0) return;
+
+        html += `
+            <div class="scard">
+                <div class="shead">
+                    <span class="sname">📁 ${section.name}</span>
+                    <div style="display:flex;align-items:center;gap:6px">
+                        <span class="scount">${sp.length}</span>
+                        <div class="sacts">
+                            <button class="ren" onclick="showModal('renameSection','${section.id}')">✏️</button>
+                            <button class="del" onclick="deleteSection('${section.id}')">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sproducts">
+                    ${sp.map(p => `
+                        <div class="pitem">
+                            <div class="pinfo">
+                                <div class="pname">${p.image ? '🖼️ ' : ''}${p.name}</div>
+                                <div class="psku">${p.sku} ${p.color ? '• '+p.color : ''} ${p.size ? '• '+p.size : ''}</div>
+                            </div>
+                            <div class="pright">
+                                <div class="pprice">₹${p.price||0}</div>
+                                <span class="pstock ${p.stock===0?'out':p.stock<=(p.lowStockLimit||5)?'low':'good'}">${p.stock===0?'🚫 Out':p.stock+' pcs'}</span>
+                                <div class="pactions">
+                                    <button class="edit" onclick="editProduct('${p.id}')">✏️</button>
+                                    <button class="del" onclick="deleteProduct('${p.id}')">🗑️</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html || '<div class="empty"><span class="ei">🔍</span><div class="et">No products found</div></div>';
+}
+
+function editProduct(id) {
+    showModal('editProduct', id);
+}
+
+// ============================================
+// PARCHA
+// ============================================
+
+function saveParcha() {
+    const text = document.getElementById('parchaText').value.trim();
+    if (!text) { alert('Enter note'); return; }
+    localStorage.setItem('parcha', text);
+    document.getElementById('parchaDisplay').innerHTML = '✅ Saved: ' + text;
+    closeModal();
+}
+
+function loadParcha() {
+    const text = localStorage.getItem('parcha') || 'No notes saved';
+    document.getElementById('parchaDisplay').innerHTML = text;
+}
+
+// ============================================
+// UI UPDATE
+// ============================================
+
+function updateUI() {
+    document.getElementById('totalProducts').textContent = products.length;
+    document.getElementById('totalSections').textContent = sections.length;
+    document.getElementById('totalStock').textContent = products.reduce((s, p) => s + (p.stock || 0), 0);
+    document.getElementById('lowStock').textContent = products.filter(p => p.stock > 0 && p.stock <= (p.lowStockLimit || 5)).length;
+
+    renderHomeSections();
+    renderInventory();
+    renderBillHistory();
+    renderTemplates();
+}
+
+function renderHomeSections() {
+    const container = document.getElementById('homeSections');
+
+    if (sections.length === 0) {
+        container.innerHTML = `<div class="empty"><span class="ei">📂</span><div class="et">No sections</div><div class="ed">Create your first section</div></div>`;
+        return;
+    }
+
+    container.innerHTML = sections.slice(0, 4).map(s => {
+        const count = products.filter(p => p.sectionId === s.id).length;
+        const lowCount = products.filter(p => p.sectionId === s.id && p.stock > 0 && p.stock <= (p.lowStockLimit || 5)).length;
+        return `
+            <div class="scard" onclick="goToPage('inventory')" style="cursor:pointer">
+                <div class="shead">
+                    <span class="sname">📁 ${s.name}</span>
+                    <div style="display:flex;align-items:center;gap:6px">
+                        <span class="scount">${count} products</span>
+                        ${lowCount > 0 ? `<span class="badge badge-danger">⚠️ ${lowCount} low</span>` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// ============================================
+// EXPORT / IMPORT
+// ============================================
+
+function exportData() {
+    const data = { products, sections, bills, templates };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'bangle_store_ai_backup.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    alert('✅ Data exported!');
+}
+
+function importData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            try {
+                const data = JSON.parse(ev.target.result);
+                if (data.products) products = data.products;
+                if (data.sections) sections = data.sections;
+                if (data.bills) bills = data.bills;
+                if (data.templates) templates = data.templates;
+                localStorage.setItem('products', JSON.stringify(products));
+                localStorage.setItem('sections', JSON.stringify(sections));
+                localStorage.setItem('bills', JSON.stringify(bills));
+                localStorage.setItem('templates', JSON.stringify(templates));
+                updateUI();
+                alert('✅ Data imported!');
+            } catch(err) { alert('Invalid file!'); }
+        };
+        reader.readAsText(file);
+    };
+    input.click();
+}
+
+function clearAll() {
+    if (!confirm('Delete ALL data?')) return;
+    if (!confirm('Are you sure?')) return;
+    products = []; sections = []; bills = []; templates = []; cart = [];
+    localStorage.removeItem('products');
+    localStorage.removeItem('sections');
+    localStorage.removeItem('bills');
+    localStorage.removeItem('templates');
+    // Re-add default sections
+    sections = [
+        { id: 'sec1', name: '24 Pc Box' },
+        { id: 'sec2', name: '12 Pc Box' },
+        { id: 'sec3', name: 'Daily Use 24 Pc Box' },
+        { id: 'sec4', name: 'Other Inventory' }
+    ];
+    localStorage.setItem('sections', JSON.stringify(sections));
+    updateUI();
+    renderCart();
+    alert('✅ All data cleared!');
+}
+
+// ============================================
+// INIT
+// ============================================
+
+// Search listeners
+document.getElementById('invSearch')?.addEventListener('input', renderInventory);
+document.getElementById('globalSearch')?.addEventListener('input', globalSearch);
+
+// Initial render
+updateUI();
+renderTemplates();
+updateTemplateCount();
+console.log('✅ Bangle Store AI Loaded!');
+console.log('📦 Products:', products.length);
+console.log('📂 Sections:', sections.length);
+console.log('📐 Templates:', templates.length);
+console.log('🧾 Bills:', bills.length);
+</script>
+
+</body>
+</html>
