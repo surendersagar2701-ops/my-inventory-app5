@@ -131,8 +131,8 @@
         .upload-area:hover{border-color:rgba(99,102,241,0.3)}
         .upload-area .ui{font-size:30px;display:block;margin-bottom:4px}
         .upload-area .ut{font-size:12px;color:#6b7280}
-        .preview-img{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-        .preview-img img{width:60px;height:60px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);object-fit:cover}
+        .preview-img{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;justify-content:center}
+        .preview-img img{width:80px;height:80px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);object-fit:cover}
         .preview-img .remove{position:relative;top:-20px;right:10px;background:#ef4444;border:none;color:#fff;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer}
 
         /* ===== AI SET MAKER ===== */
@@ -212,7 +212,6 @@
             </div>
         </div>
 
-        <!-- Stats -->
         <div class="stats">
             <div class="stat"><div class="num" id="totalProducts">0</div><div class="lbl">Products</div></div>
             <div class="stat green"><div class="num" id="totalSections">0</div><div class="lbl">Sections</div></div>
@@ -220,13 +219,11 @@
             <div class="stat red"><div class="num" id="lowStock">0</div><div class="lbl">Low Stock</div></div>
         </div>
 
-        <!-- Search -->
         <div class="search-bar">
             <span>🔍</span>
             <input id="globalSearch" placeholder="Search product, colour or SKU..." oninput="globalSearch()">
         </div>
 
-        <!-- Quick Actions -->
         <div class="quick">
             <div class="qbtn" onclick="showModal('product')"><span class="ic">➕</span><span class="lb">Add Product</span></div>
             <div class="qbtn" onclick="showModal('bulk')"><span class="ic">📚</span><span class="lb">Bulk Add</span></div>
@@ -276,37 +273,45 @@
 <div id="page-ai" class="page">
     <div class="container">
         <div class="page-title">✨ AI Set Maker</div>
-        <div class="page-sub">Saree colour → matching bangles</div>
+        <div class="page-sub">Saree image scan → AI detects color → Matching sets</div>
 
-        <!-- Templates -->
+        <!-- Step 1: Saree Image -->
+        <div class="card">
+            <div style="font-weight:700;font-size:14px;margin-bottom:6px">📷 Step 1: Saree Image</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-primary btn-sm" onclick="openSareeCamera()" style="flex:1">📷 Camera</button>
+                <button class="btn btn-secondary btn-sm" onclick="openSareeGallery()" style="flex:1">🖼️ Gallery</button>
+            </div>
+            <div id="sareeImagePreview" style="margin-top:8px;text-align:center">
+                <div class="upload-area" onclick="document.getElementById('sareeInput').click()" style="padding:20px">
+                    <span class="ui">🖼️</span>
+                    <span class="ut">Tap to upload saree image</span>
+                </div>
+                <input type="file" id="sareeInput" accept="image/*" style="display:none" onchange="handleSareeImage(event)">
+                <div id="sareePreviewContainer" class="preview-img" style="justify-content:center"></div>
+            </div>
+            <div id="detectedColorDisplay" style="margin-top:6px;padding:4px 10px;background:rgba(99,102,241,0.08);border-radius:6px;font-size:13px;color:#818cf8;text-align:center;display:none">
+                🎨 Detected Color: <strong id="detectedColorText">None</strong>
+                <button class="btn btn-secondary btn-sm" onclick="confirmDetectedColor()" style="margin-left:8px;padding:2px 12px">✅ Confirm</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Design Templates -->
         <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-                <div style="font-weight:700;font-size:14px">📐 Design Templates</div>
+                <div style="font-weight:700;font-size:14px">📐 Step 2: Design Templates</div>
                 <div><span style="font-size:11px;color:#6b7280" id="templateCount">0</span>
                     <button class="btn-primary btn-sm" onclick="showModal('template')">+ Add</button></div>
             </div>
             <div id="templateList" class="template-grid"></div>
+            <div style="font-size:11px;color:#6b7280;margin-top:6px">Upload 4 design patterns for AI to use</div>
         </div>
 
-        <!-- Saree Color -->
-        <div class="card">
-            <div style="font-weight:700;font-size:14px;margin-bottom:6px">🎨 Saree Colour</div>
-            <div class="saree-colors">
-                <div class="saree-btn" style="background:#ef4444" onclick="selectColor('Red')">🔴 Red</div>
-                <div class="saree-btn" style="background:#3b82f6" onclick="selectColor('Blue')">🔵 Blue</div>
-                <div class="saree-btn" style="background:#f59e0b" onclick="selectColor('Gold')">🟡 Gold</div>
-                <div class="saree-btn" style="background:#22c55e" onclick="selectColor('Green')">🟢 Green</div>
-                <div class="saree-btn" style="background:#ec4899" onclick="selectColor('Pink')">🩷 Pink</div>
-                <div class="saree-btn" style="background:#8b5cf6" onclick="selectColor('Purple')">🟣 Purple</div>
-                <div class="saree-btn" style="background:#a855f7" onclick="selectColor('Rani')">🌸 Rani</div>
-                <div class="saree-btn" style="background:#92400e" onclick="selectColor('Maroon')">🟤 Maroon</div>
-            </div>
-            <div style="margin-top:6px;padding:4px 10px;background:rgba(99,102,241,0.08);border-radius:6px;font-size:12px;color:#818cf8">
-                Selected: <strong id="selectedColorDisplay">None</strong>
-            </div>
-        </div>
+        <!-- Step 3: Generate -->
+        <button class="btn btn-gold" onclick="generateSetsFromSaree()" style="margin-bottom:10px;padding:14px;font-size:16px">
+            ✨ Generate AI Sets from Saree
+        </button>
 
-        <button class="btn btn-primary" onclick="generateSets()" style="margin-bottom:10px">⚡ Generate AI Sets</button>
         <div id="generatedSets"></div>
     </div>
 </div>
@@ -400,13 +405,14 @@ let templates = JSON.parse(localStorage.getItem('templates')) || [];
 let cart = [];
 let selectedColor = null;
 let tempImage = null;
-let editingId = null;
+let sareeImageData = null;
+let detectedColor = null;
+let isColorConfirmed = false;
 
 // ============================================
 // INIT
 // ============================================
 
-// Default sections if empty
 if (sections.length === 0) {
     sections = [
         { id: 'sec1', name: '24 Pc Box' },
@@ -782,12 +788,10 @@ function bulkAdd() {
 
 function bulkAI() {
     alert('🖼️ AI Image/File Import\n\n1. Upload product image/screenshot\n2. AI reads data\n3. Review & Add to Inventory');
-    // In real app, this would open file picker with AI processing
 }
 
 function bulkScan() {
     alert('📷 Scan & Add\n\n1. Scan QR/SKU\n2. Product identified\n3. Add to inventory');
-    // In real app, this would open camera
 }
 
 // ============================================
@@ -870,9 +874,7 @@ function renderTemplates() {
 function editTemplate(id) {
     const t = templates.find(x => x.id === id);
     if (!t) return;
-    // Reuse modal with edit
     showModal('template');
-    // Pre-fill values after modal opens
     setTimeout(() => {
         document.getElementById('tmpName').value = t.name;
         document.getElementById('tmpDesc').value = t.desc || '';
@@ -881,7 +883,6 @@ function editTemplate(id) {
             document.getElementById('tmpImgPreview').innerHTML = `<img src="${t.image}"><button onclick="removeTmpImage()" style="background:#ef4444;border:none;color:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer">✕</button>`;
             tmpImageData = t.image;
         }
-        // Override save to update
         const btn = document.querySelector('#modalContent .btn-primary');
         if (btn) {
             btn.textContent = '💾 Update Template';
@@ -918,11 +919,187 @@ function updateTemplateCount() {
 }
 
 // ============================================
-// AI SET MAKER
+// AI SET MAKER - WITH SAREE IMAGE SCAN
 // ============================================
+
+function openSareeCamera() {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(function(stream) {
+                const container = document.getElementById('sareePreviewContainer');
+                container.innerHTML = '';
+                const videoWrap = document.createElement('div');
+                videoWrap.style.position = 'relative';
+                videoWrap.style.width = '200px';
+                videoWrap.style.margin = '0 auto';
+                
+                const videoEl = document.createElement('video');
+                videoEl.srcObject = stream;
+                videoEl.autoplay = true;
+                videoEl.style.width = '100%';
+                videoEl.style.borderRadius = '8px';
+                videoEl.style.border = '2px solid rgba(255,255,255,0.1)';
+                
+                const captureBtn = document.createElement('button');
+                captureBtn.textContent = '📸 Capture';
+                captureBtn.className = 'btn btn-primary btn-sm';
+                captureBtn.style.marginTop = '8px';
+                captureBtn.onclick = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = videoEl.videoWidth;
+                    canvas.height = videoEl.videoHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(videoEl, 0, 0);
+                    const imageData = canvas.toDataURL('image/jpeg');
+                    stream.getTracks().forEach(track => track.stop());
+                    videoWrap.remove();
+                    processSareeImage(imageData);
+                };
+                
+                const closeBtn = document.createElement('button');
+                closeBtn.textContent = '✕';
+                closeBtn.style.position = 'absolute';
+                closeBtn.style.top = '4px';
+                closeBtn.style.right = '4px';
+                closeBtn.style.background = 'rgba(239,68,68,0.8)';
+                closeBtn.style.border = 'none';
+                closeBtn.style.color = '#fff';
+                closeBtn.style.borderRadius = '50%';
+                closeBtn.style.width = '28px';
+                closeBtn.style.height = '28px';
+                closeBtn.style.cursor = 'pointer';
+                closeBtn.onclick = function() {
+                    stream.getTracks().forEach(track => track.stop());
+                    videoWrap.remove();
+                };
+                
+                videoWrap.appendChild(videoEl);
+                videoWrap.appendChild(captureBtn);
+                videoWrap.appendChild(closeBtn);
+                container.appendChild(videoWrap);
+            })
+            .catch(function(err) {
+                alert('Camera access denied. Please use Gallery option.');
+            });
+    } else {
+        alert('Camera not supported. Please use Gallery option.');
+    }
+}
+
+function openSareeGallery() {
+    document.getElementById('sareeInput').click();
+}
+
+function handleSareeImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        processSareeImage(e.target.result);
+    };
+    reader.readAsDataURL(file);
+}
+
+function processSareeImage(imageData) {
+    sareeImageData = imageData;
+    
+    const container = document.getElementById('sareePreviewContainer');
+    container.innerHTML = `<img src="${imageData}" style="max-width:200px;max-height:150px;border-radius:8px;border:2px solid rgba(255,255,255,0.1)">`;
+    
+    detectColorFromImage(imageData);
+}
+
+function detectColorFromImage(imageData) {
+    const img = new Image();
+    img.onload = function() {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const imageDataObj = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageDataObj.data;
+        
+        const colorCounts = {};
+        const step = 10;
+        
+        for (let i = 0; i < data.length; i += step * 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            
+            const colorName = rgbToColorName(r, g, b);
+            if (colorName) {
+                colorCounts[colorName] = (colorCounts[colorName] || 0) + 1;
+            }
+        }
+        
+        let dominantColor = null;
+        let maxCount = 0;
+        for (const [color, count] of Object.entries(colorCounts)) {
+            if (count > maxCount) {
+                maxCount = count;
+                dominantColor = color;
+            }
+        }
+        
+        if (dominantColor) {
+            detectedColor = dominantColor;
+            isColorConfirmed = false;
+            document.getElementById('detectedColorDisplay').style.display = 'block';
+            document.getElementById('detectedColorText').textContent = detectedColor;
+            
+            document.querySelectorAll('.saree-btn').forEach(el => {
+                el.classList.remove('selected');
+                if (el.textContent.includes(detectedColor)) {
+                    el.classList.add('selected');
+                }
+            });
+            
+            selectedColor = detectedColor;
+            document.getElementById('selectedColorDisplay').textContent = detectedColor + ' 🔴';
+        } else {
+            alert('Could not detect color. Please select manually.');
+        }
+    };
+    img.src = imageData;
+}
+
+function rgbToColorName(r, g, b) {
+    const colors = [
+        { name: 'Red', r: [180, 255], g: [0, 100], b: [0, 100] },
+        { name: 'Blue', r: [0, 100], g: [0, 100], b: [180, 255] },
+        { name: 'Green', r: [0, 100], g: [180, 255], b: [0, 100] },
+        { name: 'Gold', r: [200, 255], g: [160, 220], b: [0, 80] },
+        { name: 'Pink', r: [200, 255], g: [100, 200], b: [150, 220] },
+        { name: 'Purple', r: [120, 200], g: [0, 100], b: [150, 255] },
+        { name: 'Rani', r: [180, 220], g: [80, 160], b: [180, 220] },
+        { name: 'Maroon', r: [100, 180], g: [0, 80], b: [0, 80] },
+    ];
+    
+    for (const color of colors) {
+        if (r >= color.r[0] && r <= color.r[1] &&
+            g >= color.g[0] && g <= color.g[1] &&
+            b >= color.b[0] && b <= color.b[1]) {
+            return color.name;
+        }
+    }
+    return null;
+}
+
+function confirmDetectedColor() {
+    if (detectedColor) {
+        isColorConfirmed = true;
+        selectedColor = detectedColor;
+        document.getElementById('selectedColorDisplay').textContent = detectedColor + ' ✅';
+        alert('✅ Color confirmed: ' + detectedColor);
+    }
+}
 
 function selectColor(color) {
     selectedColor = color;
+    detectedColor = color;
+    isColorConfirmed = true;
     document.getElementById('selectedColorDisplay').textContent = color + ' 🔴';
     document.querySelectorAll('.saree-btn').forEach(el => {
         el.classList.remove('selected');
@@ -930,34 +1107,68 @@ function selectColor(color) {
     });
 }
 
+function generateSetsFromSaree() {
+    const container = document.getElementById('generatedSets');
+    
+    if (!sareeImageData && !selectedColor) {
+        alert('⚠️ Please upload saree image or select color first!');
+        return;
+    }
+    
+    if (sareeImageData && !isColorConfirmed && !selectedColor) {
+        alert('⚠️ Please confirm detected color or select manually.');
+        return;
+    }
+    
+    generateSets();
+}
+
 function generateSets() {
     const container = document.getElementById('generatedSets');
-
-    if (!selectedColor) { alert('Select saree colour first!'); return; }
-
+    
+    if (!selectedColor) {
+        alert('⚠️ Please select a saree colour or upload saree image!');
+        return;
+    }
+    
     const matching = products.filter(p => p.color && p.color.toLowerCase() === selectedColor.toLowerCase() && p.stock > 0);
-
+    
     if (matching.length === 0) {
-        container.innerHTML = `<div class="card" style="text-align:center;padding:20px;border-color:rgba(239,68,68,0.3)"><div style="font-size:36px">😅</div><div style="color:#f87171">No matching bangles found!</div><div style="font-size:12px;color:#6b7280">Colour: ${selectedColor}</div></div>`;
+        container.innerHTML = `
+            <div class="card" style="text-align:center;padding:20px;border-color:rgba(239,68,68,0.3)">
+                <div style="font-size:36px">😅</div>
+                <div style="color:#f87171;font-size:16px">No matching bangles found!</div>
+                <div style="font-size:13px;color:#6b7280;margin-top:4px">Colour: <strong>${selectedColor}</strong></div>
+                <div style="font-size:12px;color:#6b7280;margin-top:4px">Please add bangles of this colour to inventory.</div>
+                <button class="btn btn-primary btn-sm" onclick="showModal('product')" style="margin-top:8px">➕ Add ${selectedColor} Bangles</button>
+            </div>
+        `;
         return;
     }
-
+    
     if (templates.length === 0) {
-        container.innerHTML = `<div class="card" style="text-align:center;padding:20px;border-color:rgba(239,68,68,0.3)"><div style="font-size:36px">📐</div><div style="color:#f87171">No design templates!</div><div style="font-size:12px;color:#6b7280">Add templates first</div></div>`;
+        container.innerHTML = `
+            <div class="card" style="text-align:center;padding:20px;border-color:rgba(239,68,68,0.3)">
+                <div style="font-size:36px">📐</div>
+                <div style="color:#f87171;font-size:16px">No design templates!</div>
+                <div style="font-size:13px;color:#6b7280;margin-top:4px">Add 4 design patterns for AI to use.</div>
+                <button class="btn btn-primary btn-sm" onclick="showModal('template')" style="margin-top:8px">➕ Add Template</button>
+            </div>
+        `;
         return;
     }
-
+    
     let html = '';
     let count = 0;
     let genData = [];
-
+    
     templates.forEach((template, idx) => {
         const totalStock = matching.reduce((s, p) => s + p.stock, 0);
         const pieces = template.positions.length || 8;
         const maxSets = Math.floor(totalStock / pieces);
         if (maxSets < 1) return;
         count++;
-
+        
         const selected = [];
         let copy = matching.map(p => ({...p}));
         for (let i = 0; i < pieces; i++) {
@@ -968,44 +1179,62 @@ function generateSets() {
             if (idx2 > -1) { copy[idx2].stock--; selected.push(pick); }
         }
         if (selected.length < 2) return;
-
+        
         const price = selected.reduce((s, p) => s + (p.price || 0), 0) + 100;
         genData.push({ template, selected, maxSets, price });
-
+        
+        const templateImg = template.image ? `<img src="${template.image}" style="width:40px;height:40px;border-radius:6px;object-fit:cover">` : '📐';
+        
         html += `
             <div class="set-card">
                 <div class="set-header">
-                    <span class="set-name">🎨 ${template.name} - ${selectedColor}</span>
-                    <span class="set-badge">${maxSets} sets</span>
+                    <span class="set-name">🎨 ${template.name}</span>
+                    <span class="set-badge">${maxSets} sets available</span>
                 </div>
+                <div style="display:flex;align-items:center;gap:8px;margin:4px 0">
+                    <div style="font-size:12px;color:#6b7280">Pattern:</div>
+                    <div style="width:40px;height:40px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden">${templateImg}</div>
+                    <div style="font-size:12px;color:#6b7280">${template.desc || ''}</div>
+                </div>
+                <div style="font-size:12px;color:#818cf8;margin:2px 0">🎯 Matching Saree Colour: <strong>${selectedColor}</strong></div>
                 <div class="set-preview">
-                    ${selected.map((b, i) => `<div class="bangle" style="background:${getColorHex(b.color)}">${i+1}</div>`).join('')}
+                    ${selected.map((b, i) => `<div class="bangle" style="background:${getColorHex(b.color)}" title="${b.name}">${i+1}</div>`).join('')}
                 </div>
-                <div style="font-size:11px;color:#6b7280;margin:4px 0">${template.desc || ''} • ${selected.length} pieces</div>
+                <div style="font-size:11px;color:#6b7280;margin:4px 0">${selected.length} pieces • All in ${selectedColor} colour</div>
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-                    <div><span style="font-size:12px;color:#6b7280">Price</span><span class="set-price"> ₹${price}</span></div>
+                    <div><span style="font-size:12px;color:#6b7280">Set Price</span><span class="set-price"> ₹${price}</span></div>
                     <div class="set-actions">
-                        <button class="pre" onclick="previewSet(${idx})">👁️</button>
-                        <button class="add" onclick="addSetToInventory(${idx})">➕ Add</button>
+                        <button class="pre" onclick="previewSet(${idx})">👁️ Preview</button>
+                        <button class="add" onclick="addSetToInventory(${idx})">➕ Add Set</button>
                     </div>
                 </div>
+                <div style="font-size:10px;color:#34d399;margin-top:4px">✅ Based on saree colour: ${selectedColor}</div>
             </div>
         `;
     });
-
+    
     if (count === 0) {
-        container.innerHTML = `<div class="card" style="text-align:center;padding:20px"><div style="color:#f87171">Not enough stock!</div></div>`;
+        container.innerHTML = `
+            <div class="card" style="text-align:center;padding:20px">
+                <div style="font-size:36px">😅</div>
+                <div style="color:#f87171;font-size:16px">Not enough stock!</div>
+                <div style="font-size:13px;color:#6b7280;margin-top:4px">Need at least ${templates[0]?.positions?.length || 8} bangles of ${selectedColor} colour.</div>
+            </div>
+        `;
         return;
     }
-
+    
     container.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0">
-            <span style="font-size:13px;color:#6b7280">🎯 Found ${count} matching sets</span>
-            <button class="btn-success btn-sm" onclick="addAllSets()">📦 Add All</button>
+            <div>
+                <span style="font-size:13px;color:#6b7280">🎯 Found ${count} matching sets</span>
+                <div style="font-size:11px;color:#818cf8">Saree Colour: <strong>${selectedColor}</strong></div>
+            </div>
+            <button class="btn-success btn-sm" onclick="addAllSets()">📦 Add All Sets</button>
         </div>
         ${html}
     `;
-
+    
     window._setData = { templates, color: selectedColor, genData };
 }
 
@@ -1236,7 +1465,6 @@ function saveSale() {
         payment: 'Cash'
     };
 
-    // Deduct stock
     cart.forEach(item => {
         const p = products.find(pr => pr.id === item.id);
         if (p) p.stock = Math.max(0, p.stock - item.qty);
@@ -1330,7 +1558,6 @@ function renderInventory() {
     const filterColor = document.getElementById('filterColor').value;
     const filterStock = document.getElementById('filterStock').value;
 
-    // Update filter options
     const fs = document.getElementById('filterSection');
     if (fs) {
         const v = fs.value;
@@ -1524,7 +1751,6 @@ function clearAll() {
     localStorage.removeItem('sections');
     localStorage.removeItem('bills');
     localStorage.removeItem('templates');
-    // Re-add default sections
     sections = [
         { id: 'sec1', name: '24 Pc Box' },
         { id: 'sec2', name: '12 Pc Box' },
@@ -1541,11 +1767,9 @@ function clearAll() {
 // INIT
 // ============================================
 
-// Search listeners
 document.getElementById('invSearch')?.addEventListener('input', renderInventory);
 document.getElementById('globalSearch')?.addEventListener('input', globalSearch);
 
-// Initial render
 updateUI();
 renderTemplates();
 updateTemplateCount();
